@@ -43,7 +43,7 @@ type DailyExpense = {
 const frequencyToDays: Record<Frequency, number> = {
   weekly: 7,
   biweekly: 14,
-  // Use average month length to avoid under/over-estimating monthly cadence
+  // Average month length to avoid under/over-estimating monthly cadence
   monthly: 30.4375,
 };
 
@@ -53,7 +53,11 @@ function daysInMonth(d: Date) {
   return new Date(year, month + 1, 0).getDate();
 }
 
-function fmtCurrency(n: number, locale = undefined as any, currency = "USD") {
+function fmtCurrency(
+  n: number,
+  locale?: string | string[],
+  currency: string = "USD"
+) {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
@@ -130,7 +134,6 @@ export default function ModernBudgetApp() {
     try {
       localStorage.setItem(LS_KEYS.theme, theme);
     } catch {}
-    // toggle class on <html>
     if (typeof document !== "undefined") {
       document.documentElement.classList.toggle("dark", theme === "dark");
     }
@@ -147,7 +150,11 @@ export default function ModernBudgetApp() {
     amt / frequencyToDays[freq];
 
   const totalDailyIncome = useMemo(
-    () => incomes.reduce((sum, i) => sum + calcDailyAmount(i.amount, i.frequency), 0),
+    () =>
+      incomes.reduce(
+        (sum, i) => sum + calcDailyAmount(i.amount, i.frequency),
+        0
+      ),
     [incomes]
   );
 
@@ -160,10 +167,10 @@ export default function ModernBudgetApp() {
     [fixedExpenses]
   );
 
-  const dailyBudget = useMemo(() => totalDailyIncome - totalDailyFixed, [
-    totalDailyIncome,
-    totalDailyFixed,
-  ]);
+  const dailyBudget = useMemo(
+    () => totalDailyIncome - totalDailyFixed,
+    [totalDailyIncome, totalDailyFixed]
+  );
 
   const today = new Date();
   const todayKeyStr = todayKey(today);
@@ -240,12 +247,22 @@ export default function ModernBudgetApp() {
     if (entryType === "income" && isRecurring) {
       setIncomes((prev) => [
         ...prev,
-        { id: Date.now(), description: description.trim(), amount: amt, frequency },
+        {
+          id: Date.now(),
+          description: description.trim(),
+          amount: amt,
+          frequency,
+        },
       ]);
     } else if (entryType === "expense" && isRecurring) {
       setFixedExpenses((prev) => [
         ...prev,
-        { id: Date.now(), description: description.trim(), amount: amt, frequency },
+        {
+          id: Date.now(),
+          description: description.trim(),
+          amount: amt,
+          frequency,
+        },
       ]);
     } else if (entryType === "expense" && !isRecurring) {
       const now = new Date();
@@ -307,7 +324,7 @@ export default function ModernBudgetApp() {
         if (typeof parsed.currency === "string") setCurrency(parsed.currency);
         if (parsed.theme === "dark" || parsed.theme === "light")
           setTheme(parsed.theme);
-      } catch (e) {
+      } catch (_err) {
         alert("Could not read file.");
       }
     };
@@ -343,7 +360,7 @@ export default function ModernBudgetApp() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
+            className="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-lg flex items-center justify-center hover:bg-opacity-30 transition active:scale-95"
             title="Toggle theme"
           >
             {theme === "dark" ? (
@@ -354,8 +371,8 @@ export default function ModernBudgetApp() {
           </button>
           <button
             onClick={() => setShowSettings(true)}
-            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
-            title="See your expenses"
+            className="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-lg flex items-center justify-center hover:bg-opacity-30 transition active:scale-95"
+            title="Open settings"
           >
             <Settings className="w-5 h-5 text-white" />
           </button>
@@ -374,7 +391,7 @@ export default function ModernBudgetApp() {
           <div className="flex flex-wrap items-center justify-center gap-2 text-white/80 text-xs sm:text-sm px-4">
             <DollarSign className="w-4 h-4" />
             <span>
-              Budget: {fmtCurrency(dailyBudget, undefined, currency)} • Spent: {" "}
+              Budget: {fmtCurrency(dailyBudget, undefined, currency)} • Spent:{" "}
               {fmtCurrency(todaySpent, undefined, currency)}
             </span>
           </div>
@@ -425,7 +442,7 @@ export default function ModernBudgetApp() {
                 }}
                 className="w-full bg-gradient-to-br from-red-500 to-pink-500 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
               >
-                <Plus className="w-5 h-5" /> One‑time Expense
+                <Plus className="w-5 h-5" /> One-time Expense
               </button>
               <button
                 onClick={() => {
@@ -496,7 +513,9 @@ export default function ModernBudgetApp() {
                         <p className="font-medium text-gray-800 dark:text-zinc-100 truncate text-sm sm:text-base">
                           {expense.description}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-zinc-400">{expense.time}</p>
+                        <p className="text-xs text-gray-500 dark:text-zinc-400">
+                          {expense.time}
+                        </p>
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                         <p className="font-bold text-base sm:text-lg text-red-600 dark:text-red-400">
@@ -531,7 +550,8 @@ export default function ModernBudgetApp() {
                         {expense.description}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-zinc-400">
-                        {fmtCurrency(expense.amount, undefined, currency)}/{expense.frequency}
+                        {fmtCurrency(expense.amount, undefined, currency)}/
+                        {expense.frequency}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -543,7 +563,9 @@ export default function ModernBudgetApp() {
                             currency
                           )}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-zinc-400">per day</p>
+                        <p className="text-xs text-gray-500 dark:text-zinc-400">
+                          per day
+                        </p>
                       </div>
                       <button
                         onClick={() => deleteItem(expense.id, "fixedExpense")}
@@ -569,12 +591,12 @@ export default function ModernBudgetApp() {
       {/* Empty-state CTA when nothing set up */}
       {!hasSetup && (
         <div className="relative z-10 px-4 sm:px-6 pt-20 pb-8 text-center">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 mb-6 shadow-xl">
-            <DollarSign className={`w-16 h-16 mx-auto mb-4 ${isPositive ? 'text-green-700' : 'text-red-700'}`} />
-            <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${isPositive ? 'text-green-800' : 'text-red-800'}`}>
+          <div className="bg-white/20 dark:bg-zinc-800/30 backdrop-blur-lg rounded-3xl p-6 sm:p-8 mb-6">
+            <DollarSign className="w-16 h-16 text-white mx-auto mb-4" />
+            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">
               Welcome to Budget Tracker
             </h2>
-            <p className={`mb-6 text-sm sm:text-base ${isPositive ? 'text-green-700' : 'text-red-700'}`}>
+            <p className="text-white/80 mb-6 text-sm sm:text-base">
               Add your first income source to get started
             </p>
             <button
@@ -583,11 +605,7 @@ export default function ModernBudgetApp() {
                 setIsRecurring(true);
                 setShowAddModal(true);
               }}
-              className={`px-8 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition active:scale-95 ${
-                isPositive 
-                  ? 'bg-green-600 text-white hover:bg-green-700' 
-                  : 'bg-red-600 text-white hover:bg-red-700'
-              }`}
+              className="bg-white text-green-700 px-8 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition active:scale-95"
             >
               Add Income
             </button>
@@ -685,7 +703,7 @@ export default function ModernBudgetApp() {
                     className="w-full px-4 py-3 text-base border-2 border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-2xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
                     <option value="weekly">Weekly</option>
-                    <option value="biweekly">Bi‑weekly</option>
+                    <option value="biweekly">Bi-weekly</option>
                     <option value="monthly">Monthly</option>
                   </select>
                 </div>
@@ -803,7 +821,9 @@ export default function ModernBudgetApp() {
                 Recurring Income
               </h3>
               {incomes.length === 0 ? (
-                <p className="text-gray-500 dark:text-zinc-400 text-sm">No income sources</p>
+                <p className="text-gray-500 dark:text-zinc-400 text-sm">
+                  No income sources
+                </p>
               ) : (
                 <div className="space-y-2">
                   {incomes.map((income) => (
@@ -816,7 +836,8 @@ export default function ModernBudgetApp() {
                           {income.description}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-zinc-400">
-                          {fmtCurrency(income.amount, undefined, currency)}/{income.frequency}
+                          {fmtCurrency(income.amount, undefined, currency)}/
+                          {income.frequency}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -848,7 +869,9 @@ export default function ModernBudgetApp() {
                 Recurring Expenses
               </h3>
               {fixedExpenses.length === 0 ? (
-                <p className="text-gray-500 dark:text-zinc-400 text-sm">No recurring expenses</p>
+                <p className="text-gray-500 dark:text-zinc-400 text-sm">
+                  No recurring expenses
+                </p>
               ) : (
                 <div className="space-y-2">
                   {fixedExpenses.map((expense) => (
@@ -861,7 +884,8 @@ export default function ModernBudgetApp() {
                           {expense.description}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-zinc-400">
-                          {fmtCurrency(expense.amount, undefined, currency)}/{expense.frequency}
+                          {fmtCurrency(expense.amount, undefined, currency)}/
+                          {expense.frequency}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -890,20 +914,26 @@ export default function ModernBudgetApp() {
             {/* Totals */}
             <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 p-4 rounded-xl">
               <div className="flex items-center justify-between mb-2 text-sm sm:text-base">
-                <span className="text-gray-700 dark:text-zinc-200 font-medium">Daily Income:</span>
+                <span className="text-gray-700 dark:text-zinc-200 font-medium">
+                  Daily Income:
+                </span>
                 <span className="text-green-700 dark:text-emerald-400 font-bold">
                   {fmtCurrency(totalDailyIncome, undefined, currency)}
                 </span>
               </div>
               <div className="flex items-center justify-between mb-2 text-sm sm:text-base">
-                <span className="text-gray-700 dark:text-zinc-200 font-medium">Daily Fixed Expenses:</span>
+                <span className="text-gray-700 dark:text-zinc-200 font-medium">
+                  Daily Fixed Expenses:
+                </span>
                 <span className="text-red-700 dark:text-rose-400 font-bold">
                   -{fmtCurrency(totalDailyFixed, undefined, currency)}
                 </span>
               </div>
               <div className="border-t-2 border-gray-300 dark:border-zinc-700 pt-2 mt-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-900 dark:text-zinc-100 font-bold text-sm sm:text-base">Daily Budget:</span>
+                  <span className="text-gray-900 dark:text-zinc-100 font-bold text-sm sm:text-base">
+                    Daily Budget:
+                  </span>
                   <span className="text-xl sm:text-2xl font-bold text-indigo-700 dark:text-indigo-300">
                     {fmtCurrency(dailyBudget, undefined, currency)}
                   </span>
