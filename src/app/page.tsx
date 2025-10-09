@@ -360,21 +360,21 @@ export default function ModernBudgetApp() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            className="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-lg flex items-center justify-center hover:bg-opacity-30 transition active:scale-95"
+            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
             title="Toggle theme"
           >
             {theme === "dark" ? (
-              <Sun className="w-5 h-5 text-white" />
+              <Sun className="w-5 h-5 text-white drop-shadow-lg" />
             ) : (
-              <Moon className="w-5 h-5 text-white" />
+              <Moon className="w-5 h-5 text-white drop-shadow-lg" />
             )}
           </button>
           <button
             onClick={() => setShowSettings(true)}
-            className="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-lg flex items-center justify-center hover:bg-opacity-30 transition active:scale-95"
-            title="Open settings"
+            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
+            title="See transaction details"
           >
-            <Settings className="w-5 h-5 text-white" />
+            <Settings className="w-5 h-5 text-white drop-shadow-lg" />
           </button>
         </div>
       </div>
@@ -591,12 +591,12 @@ export default function ModernBudgetApp() {
       {/* Empty-state CTA when nothing set up */}
       {!hasSetup && (
         <div className="relative z-10 px-4 sm:px-6 pt-20 pb-8 text-center">
-          <div className="bg-white/20 dark:bg-zinc-800/30 backdrop-blur-lg rounded-3xl p-6 sm:p-8 mb-6">
-            <DollarSign className="w-16 h-16 text-white mx-auto mb-4" />
-            <h2 className="text-white text-xl sm:text-2xl font-bold mb-2">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 mb-6 shadow-xl">
+            <DollarSign className={`w-16 h-16 mx-auto mb-4 ${isPositive ? 'text-green-700' : 'text-red-700'}`} />
+            <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${isPositive ? 'text-green-800' : 'text-red-800'}`}>
               Welcome to Budget Tracker
             </h2>
-            <p className="text-white/80 mb-6 text-sm sm:text-base">
+            <p className={`mb-6 text-sm sm:text-base ${isPositive ? 'text-green-700' : 'text-red-700'}`}>
               Add your first income source to get started
             </p>
             <button
@@ -605,7 +605,11 @@ export default function ModernBudgetApp() {
                 setIsRecurring(true);
                 setShowAddModal(true);
               }}
-              className="bg-white text-green-700 px-8 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition active:scale-95"
+              className={`px-8 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition active:scale-95 ${
+                isPositive 
+                  ? 'bg-green-600 text-white hover:bg-green-700' 
+                  : 'bg-red-600 text-white hover:bg-red-700'
+              }`}
             >
               Add Income
             </button>
