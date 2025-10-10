@@ -18,6 +18,9 @@ import { supabase } from "@/lib/supabase";
 import { Auth } from "@supabase/auth-ui-react";
 import { ThemeSupa } from "@supabase/auth-ui-shared";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://budget-app-blond-delta.vercel.app";
+
 // ---- Types ----
 type Frequency = "weekly" | "biweekly" | "monthly";
 
@@ -416,14 +419,23 @@ export default function ModernBudgetApp() {
       </div>
 
       {/* Hero / Summary */}
-      <div className="relative z-10 px-4 sm:px-6 pt-2 sm:pt-4 pb-4">
+      <div className={`relative z-10 px-4 sm:px-6 pt-2 sm:pt-4 ${hasSetup ? 'pb-32 sm:pb-6' : 'pb-4'}`}>
         <div className="text-center mb-4 sm:mb-6">
           <p className="text-white/90 text-base sm:text-lg mb-2 font-light">
-            {isPositive ? "You Can Spend Today" : "Over Budget Today"}
+            {hasSetup ? (isPositive ? "You Can Spend Today" : "Over Budget Today") : "SpendWise"}
           </p>
           <h1 className="text-white text-5xl sm:text-7xl font-bold mb-3 sm:mb-4 tracking-tight drop-shadow-lg">
             {fmtCurrency(Math.abs(todayRemaining), undefined, currency)}
           </h1>
+          <div className="mt-2 h-1.5 w-full max-w-xs mx-auto bg-white/30 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-white/90 rounded-full"
+              style={{ width: `${monthProgress}%` }}
+            />
+          </div>
+          <p className="mt-1 text-[11px] sm:text-xs text-white/80 text-center">
+            {fmtCurrency(monthlySpent, undefined, currency)} spent of {fmtCurrency(monthlyBudget, undefined, currency)}
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-2 text-white/80 text-xs sm:text-sm px-4">
             <DollarSign className="w-4 h-4" />
             <span>
@@ -467,36 +479,52 @@ export default function ModernBudgetApp() {
 
       {/* Bottom Sheet */}
       {hasSetup && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-3xl shadow-2xl pb-safe border-t border-zinc-200 dark:border-zinc-800">
-          <div className="p-4 sm:p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-2xl shadow-2xl border-t border-zinc-200 dark:border-zinc-800">
+          {/* Compact toolbar on mobile */}
+          <div className="px-3 pt-2 sm:hidden">
+            <div className="grid grid-cols-3 gap-2">
               <button
-                onClick={() => {
-                  setEntryType("expense");
-                  setIsRecurring(false);
-                  setShowAddModal(true);
-                }}
-                className="w-full bg-gradient-to-br from-red-500 to-pink-500 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
+                onClick={() => { setEntryType("expense"); setIsRecurring(false); setShowAddModal(true); }}
+                className="h-10 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
+                title="One-time Expense"
+              >
+                <Plus className="w-4 h-4" /><span>Expense</span>
+              </button>
+              <button
+                onClick={() => { setEntryType("expense"); setIsRecurring(true); setShowAddModal(true); }}
+                className="h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
+                title="Recurring Expense"
+              >
+                <Repeat className="w-4 h-4" /><span>Recurring</span>
+              </button>
+              <button
+                onClick={() => { setEntryType("income"); setIsRecurring(true); setShowAddModal(true); }}
+                className="h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
+                title="Recurring Income"
+              >
+                <DollarSign className="w-4 h-4" /><span>Income</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Full buttons on larger screens */}
+          <div className="hidden sm:block p-4 sm:p-6">
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                onClick={() => { setEntryType("expense"); setIsRecurring(false); setShowAddModal(true); }}
+                className="w-full bg-gradient-to-br from-red-500 to-pink-500 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
               >
                 <Plus className="w-5 h-5" /> One-time Expense
               </button>
               <button
-                onClick={() => {
-                  setEntryType("expense");
-                  setIsRecurring(true);
-                  setShowAddModal(true);
-                }}
-                className="w-full bg-gradient-to-br from-orange-500 to-amber-500 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
+                onClick={() => { setEntryType("expense"); setIsRecurring(true); setShowAddModal(true); }}
+                className="w-full bg-gradient-to-br from-orange-500 to-amber-500 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
               >
                 <Repeat className="w-5 h-5" /> Recurring Expense
               </button>
               <button
-                onClick={() => {
-                  setEntryType("income");
-                  setIsRecurring(true);
-                  setShowAddModal(true);
-                }}
-                className="w-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
+                onClick={() => { setEntryType("income"); setIsRecurring(true); setShowAddModal(true); }}
+                className="w-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
               >
                 <DollarSign className="w-5 h-5" /> Recurring Income
               </button>
@@ -536,7 +564,7 @@ export default function ModernBudgetApp() {
           </div>
 
           {/* Content */}
-          <div className="px-4 sm:px-6 pb-6 max-h-64 overflow-y-auto">
+          <div className="px-4 sm:px-6 pb-4 max-h-56 sm:max-h-64 overflow-y-auto">
             {bottomView === "unexpected" ? (
               todayExpensesList.length ? (
                 <div className="space-y-2">
@@ -630,7 +658,7 @@ export default function ModernBudgetApp() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 mb-6 shadow-xl">
             <DollarSign className={`w-16 h-16 mx-auto mb-4 ${isPositive ? 'text-green-700' : 'text-red-700'}`} />
             <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${isPositive ? 'text-green-800' : 'text-red-800'}`}>
-              Welcome to Budget Tracker
+              Welcome to SpendWise
             </h2>
             <p className={`mb-6 text-sm sm:text-base ${isPositive ? 'text-green-700' : 'text-red-700'}`}>
               Add your first income source to get started
@@ -802,7 +830,7 @@ export default function ModernBudgetApp() {
           <div className="bg-white dark:bg-zinc-900 w-full max-h-[90vh] overflow-y-auto rounded-t-3xl p-4 sm:p-6 border-t border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-zinc-100">
-                Budget Overview
+                SpendWise Overview
               </h2>
               <button
                 onClick={() => setShowSettings(false)}
@@ -989,7 +1017,7 @@ export default function ModernBudgetApp() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 w-full max-w-md border border-zinc-200 dark:border-zinc-800">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-zinc-100">Sign in to Budget Tracker</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-zinc-100">Sign in to SpendWise</h3>
               <button 
                 onClick={() => setShowAuth(false)} 
                 className="p-2 rounded-lg bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 active:scale-95"
@@ -1002,7 +1030,7 @@ export default function ModernBudgetApp() {
               appearance={{ theme: ThemeSupa }}
               providers={[]}
               magicLink
-              redirectTo={typeof window !== "undefined" ? window.location.origin : undefined}
+              redirectTo={SITE_URL}
             />
           </div>
         </div>
