@@ -13,6 +13,10 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { Auth } from "@supabase/auth-ui-react";
+import { ThemeSupa } from "@supabase/auth-ui-shared";
 
 // ---- Types ----
 type Frequency = "weekly" | "biweekly" | "monthly";
@@ -89,6 +93,8 @@ export default function ModernBudgetApp() {
   // UI state
   const [showAddModal, setShowAddModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
   const [bottomView, setBottomView] = useState<"unexpected" | "recurring">(
     "unexpected"
   );
@@ -103,6 +109,13 @@ export default function ModernBudgetApp() {
 
   // Settings
   const [currency, setCurrency] = useState<string>("USD");
+
+  // Auth lifecycle
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   // ---- Persistence ----
   useEffect(() => {
@@ -358,6 +371,10 @@ export default function ModernBudgetApp() {
           })}
         </div>
         <div className="flex items-center gap-2">
+          <span className="px-2 py-1 rounded-full text-xs bg-white/25 text-white">
+            {session ? "Cloud: On" : "Cloud: Off"}
+          </span>
+          
           <button
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
             className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
@@ -369,6 +386,25 @@ export default function ModernBudgetApp() {
               <Moon className="w-5 h-5 text-white drop-shadow-lg" />
             )}
           </button>
+          
+          {!session ? (
+            <button
+              onClick={() => setShowAuth(true)}
+              className="px-4 py-2 rounded-xl bg-white/30 dark:bg-black/30 text-white hover:bg-white/40 active:scale-95 font-medium text-sm border border-white/50"
+              title="Sign in"
+            >
+              Sign in
+            </button>
+          ) : (
+            <button
+              onClick={() => supabase.auth.signOut()}
+              className="px-4 py-2 rounded-xl bg-white/30 dark:bg-black/30 text-white hover:bg-white/40 active:scale-95 font-medium text-sm border border-white/50"
+              title="Sign out"
+            >
+              Sign out
+            </button>
+          )}
+          
           <button
             onClick={() => setShowSettings(true)}
             className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
@@ -944,6 +980,30 @@ export default function ModernBudgetApp() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Auth Modal */}
+      {showAuth && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 w-full max-w-md border border-zinc-200 dark:border-zinc-800">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-zinc-100">Sign in to Budget Tracker</h3>
+              <button 
+                onClick={() => setShowAuth(false)} 
+                className="p-2 rounded-lg bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 active:scale-95"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <Auth
+              supabaseClient={supabase}
+              appearance={{ theme: ThemeSupa }}
+              providers={[]}
+              magicLink
+              redirectTo={typeof window !== "undefined" ? window.location.origin : undefined}
+            />
           </div>
         </div>
       )}
