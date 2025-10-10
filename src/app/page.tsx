@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-
-export const metadata = { title: "Dashboard" };
 import {
   Plus,
   Settings,
@@ -421,29 +419,37 @@ export default function ModernBudgetApp() {
       </div>
 
       {/* Hero / Summary */}
-      <div className={`relative z-10 px-4 sm:px-6 pt-2 sm:pt-4 ${hasSetup ? 'pb-32 sm:pb-6' : 'pb-4'}`}>
-        <div className="text-center mb-4 sm:mb-6">
-          <p className="text-white/90 text-base sm:text-lg mb-2 font-light">
+      <div className={`relative z-10 px-4 sm:px-6 pt-2 sm:pt-4 ${hasSetup ? 'pb-32 sm:pb-6' : 'pb-6'}`}>
+        {/* Contrast scrim to improve readability on gradients */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 sm:h-48 bg-gradient-to-b from-black/30 via-black/10 to-transparent rounded-b-[2rem]" />
+
+        <div className="relative text-center mb-4 sm:mb-6">
+          <p className="text-white/95 text-base sm:text-lg mb-2 font-light" style={{textShadow:'0 1px 3px rgba(0,0,0,.45)'}}>
             {hasSetup ? (isPositive ? "You Can Spend Today" : "Over Budget Today") : "SpendWise"}
           </p>
-          <h1 className="text-white text-5xl sm:text-7xl font-bold mb-3 sm:mb-4 tracking-tight drop-shadow-lg">
-            {fmtCurrency(Math.abs(todayRemaining), undefined, currency)}
-          </h1>
-          <div className="mt-2 h-1.5 w-full max-w-xs mx-auto bg-white/30 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-white/90 rounded-full"
-              style={{ width: `${monthProgress}%` }}
-            />
+
+          {/* Pill behind the big number for maximum contrast */}
+          <div className="inline-flex items-baseline px-4 sm:px-6 py-1.5 sm:py-2 rounded-2xl bg-black/15 backdrop-blur-md shadow-lg">
+            <h1
+              className="text-white text-5xl sm:text-7xl font-extrabold tracking-tight"
+              style={{ textShadow: '0 2px 14px rgba(0,0,0,.55)' }}
+            >
+              {fmtCurrency(Math.abs(todayRemaining), undefined, currency)}
+            </h1>
           </div>
-          <p className="mt-1 text-[11px] sm:text-xs text-white/80 text-center">
+
+          {/* Monthly meter directly under the number (updates as you spend) */}
+          <div className="mt-3 h-1.5 w-full max-w-xs mx-auto bg-white/30 rounded-full overflow-hidden">
+            <div className="h-full bg-white/90 rounded-full" style={{ width: `${monthProgress}%` }} />
+          </div>
+          <p className="mt-1 text-[11px] sm:text-xs text-white/90 text-center" style={{textShadow:'0 1px 2px rgba(0,0,0,.4)'}}>
             {fmtCurrency(monthlySpent, undefined, currency)} spent of {fmtCurrency(monthlyBudget, undefined, currency)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-white/80 text-xs sm:text-sm px-4">
-            <DollarSign className="w-4 h-4" />
-            <span>
-              Budget: {fmtCurrency(dailyBudget, undefined, currency)} • Spent:{" "}
-              {fmtCurrency(todaySpent, undefined, currency)}
-            </span>
+
+          {/* Budget/Spent chips – higher contrast than plain text */}
+          <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/25 text-white/95 backdrop-blur-md text-xs sm:text-sm">
+            <DollarSign className="w-4 h-4 opacity-90" />
+            <span>Budget: {fmtCurrency(dailyBudget, undefined, currency)} • Spent: {fmtCurrency(todaySpent, undefined, currency)}</span>
           </div>
         </div>
 
