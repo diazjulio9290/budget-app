@@ -366,7 +366,8 @@ export default function ModernBudgetApp() {
 
       {/* Top bar */}
       <div className="relative z-10 p-4 sm:p-6 flex items-center justify-between">
-        <div className="text-white text-sm font-medium select-none">
+        <div className="px-3 py-1.5 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)] text-white/95 font-semibold text-base sm:text-lg select-none"
+             style={{ textShadow: '0 1px 3px rgba(0,0,0,.6)' }}>
           {new Date().toLocaleDateString(undefined, {
             weekday: "short",
             month: "short",
@@ -374,35 +375,38 @@ export default function ModernBudgetApp() {
           })}
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-2 py-1 rounded-full text-xs bg-white/25 text-white">
+          <span className="px-2 py-1 rounded-full text-xs bg-black/40 text-white/95 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
+                style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}>
             {session ? "Cloud: On" : "Cloud: Off"}
           </span>
           
           <button
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
+            className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-black/50 transition active:scale-95"
             title="Toggle theme"
           >
             {theme === "dark" ? (
-              <Sun className="w-5 h-5 text-white drop-shadow-lg" />
+              <Sun className="w-5 h-5 text-white" style={{ textShadow: '0 1px 3px rgba(0,0,0,.6)' }} />
             ) : (
-              <Moon className="w-5 h-5 text-white drop-shadow-lg" />
+              <Moon className="w-5 h-5 text-white" style={{ textShadow: '0 1px 3px rgba(0,0,0,.6)' }} />
             )}
           </button>
           
           {!session ? (
             <button
               onClick={() => setShowAuth(true)}
-              className="px-4 py-2 rounded-xl bg-white/30 dark:bg-black/30 text-white hover:bg-white/40 active:scale-95 font-medium text-sm border border-white/50"
+              className="px-4 py-2 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)] text-white/95 hover:bg-black/50 active:scale-95 font-medium text-sm"
               title="Sign in"
+              style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}
             >
               Sign in
             </button>
           ) : (
             <button
               onClick={() => supabase.auth.signOut()}
-              className="px-4 py-2 rounded-xl bg-white/30 dark:bg-black/30 text-white hover:bg-white/40 active:scale-95 font-medium text-sm border border-white/50"
+              className="px-4 py-2 rounded-xl bg-black/40 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)] text-white/95 hover:bg-black/50 active:scale-95 font-medium text-sm"
               title="Sign out"
+              style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}
             >
               Sign out
             </button>
@@ -410,10 +414,10 @@ export default function ModernBudgetApp() {
           
           <button
             onClick={() => setShowSettings(true)}
-            className="w-12 h-12 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-lg flex items-center justify-center hover:bg-white/40 dark:hover:bg-black/40 transition active:scale-95 border border-white/50"
+            className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md ring-1 ring-white/15 shadow-[0_4px_12px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-black/50 transition active:scale-95"
             title="See transaction details"
           >
-            <Settings className="w-5 h-5 text-white drop-shadow-lg" />
+            <Settings className="w-5 h-5 text-white" style={{ textShadow: '0 1px 3px rgba(0,0,0,.6)' }} />
           </button>
         </div>
       </div>
@@ -454,31 +458,33 @@ export default function ModernBudgetApp() {
         </div>
 
         {/* Monthly strip */}
-        <div className="max-w-3xl mx-auto bg-white/20 backdrop-blur-lg rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between mb-2 text-white">
+        <div className="max-w-3xl mx-auto rounded-2xl p-4 sm:p-5
+                        bg-black/40 backdrop-blur-md ring-1 ring-white/15
+                        shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+          <div className="flex items-center justify-between mb-2 text-white"
+               style={{ textShadow: '0 1px 2px rgba(0,0,0,.55)' }}>
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5" />
-              <span className="font-medium text-sm sm:text-base">This Month</span>
+              <TrendingUp className="w-5 h-5 opacity-90" />
+              <span className="font-semibold text-sm sm:text-base">This Month</span>
             </div>
             <div className="text-right text-sm sm:text-base">
-              <span className="font-semibold">
-                {fmtCurrency(monthlyRemaining, undefined, currency)}
-              </span>
-              <span className="opacity-80"> left of </span>
-              <span className="font-semibold">
-                {fmtCurrency(monthlyBudget, undefined, currency)}
-              </span>
+              <span className="font-bold">{fmtCurrency(monthlyRemaining, undefined, currency)}</span>
+              <span className="opacity-90"> left of </span>
+              <span className="font-bold">{fmtCurrency(monthlyBudget, undefined, currency)}</span>
             </div>
           </div>
-          <div className="h-2 w-full bg-white/30 rounded-full overflow-hidden">
+
+          <div className="h-2 w-full bg-white/25 rounded-full overflow-hidden">
             <div
-              className="h-full bg-white/90 rounded-full"
+              className="h-full bg-white rounded-full transition-[width] duration-500"
               style={{ width: `${monthProgress}%` }}
             />
           </div>
+
           {cumulativeSavings !== 0 && (
-            <p className="mt-2 text-xs sm:text-sm text-white/90 text-right">
-              Cumulative savings: {cumulativeSavings >= 0 ? "+" : ""}
+            <p className="mt-2 text-[11px] sm:text-xs text-white/95 text-right"
+               style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}>
+              Cumulative savings: {cumulativeSavings >= 0 ? '+' : ''}
               {fmtCurrency(cumulativeSavings, undefined, currency)}
             </p>
           )}
