@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+
+export const metadata = { title: "Dashboard" };
 import {
   Plus,
   Settings,
