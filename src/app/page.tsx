@@ -457,38 +457,40 @@ export default function ModernBudgetApp() {
           </div>
         </div>
 
-        {/* Monthly strip */}
-        <div className="max-w-3xl mx-auto rounded-2xl p-4 sm:p-5
-                        bg-black/40 backdrop-blur-md ring-1 ring-white/15
-                        shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
-          <div className="flex items-center justify-between mb-2 text-white"
-               style={{ textShadow: '0 1px 2px rgba(0,0,0,.55)' }}>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 opacity-90" />
-              <span className="font-semibold text-sm sm:text-base">This Month</span>
+        {/* Monthly strip - only show when there are entries */}
+        {hasSetup && (
+          <div className="max-w-3xl mx-auto rounded-2xl p-4 sm:p-5
+                          bg-black/40 backdrop-blur-md ring-1 ring-white/15
+                          shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+            <div className="flex items-center justify-between mb-2 text-white"
+                 style={{ textShadow: '0 1px 2px rgba(0,0,0,.55)' }}>
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 opacity-90" />
+                <span className="font-semibold text-sm sm:text-base">This Month</span>
+              </div>
+              <div className="text-right text-sm sm:text-base">
+                <span className="font-bold">{fmtCurrency(monthlyRemaining, undefined, currency)}</span>
+                <span className="opacity-90"> left of </span>
+                <span className="font-bold">{fmtCurrency(monthlyBudget, undefined, currency)}</span>
+              </div>
             </div>
-            <div className="text-right text-sm sm:text-base">
-              <span className="font-bold">{fmtCurrency(monthlyRemaining, undefined, currency)}</span>
-              <span className="opacity-90"> left of </span>
-              <span className="font-bold">{fmtCurrency(monthlyBudget, undefined, currency)}</span>
+
+            <div className="h-2 w-full bg-white/25 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-white rounded-full transition-[width] duration-500"
+                style={{ width: `${monthProgress}%` }}
+              />
             </div>
-          </div>
 
-          <div className="h-2 w-full bg-white/25 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-white rounded-full transition-[width] duration-500"
-              style={{ width: `${monthProgress}%` }}
-            />
+            {cumulativeSavings !== 0 && (
+              <p className="mt-2 text-[11px] sm:text-xs text-white/95 text-right"
+                 style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}>
+                Cumulative savings: {cumulativeSavings >= 0 ? '+' : ''}
+                {fmtCurrency(cumulativeSavings, undefined, currency)}
+              </p>
+            )}
           </div>
-
-          {cumulativeSavings !== 0 && (
-            <p className="mt-2 text-[11px] sm:text-xs text-white/95 text-right"
-               style={{ textShadow: '0 1px 2px rgba(0,0,0,.5)' }}>
-              Cumulative savings: {cumulativeSavings >= 0 ? '+' : ''}
-              {fmtCurrency(cumulativeSavings, undefined, currency)}
-            </p>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Bottom Sheet */}
@@ -496,7 +498,7 @@ export default function ModernBudgetApp() {
         <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 rounded-t-2xl shadow-2xl border-t border-zinc-200 dark:border-zinc-800">
           {/* Compact toolbar on mobile */}
           <div className="px-3 pt-2 sm:hidden">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => { setEntryType("expense"); setIsRecurring(false); setShowAddModal(true); }}
                 className="h-10 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
@@ -512,18 +514,25 @@ export default function ModernBudgetApp() {
                 <Repeat className="w-4 h-4" /><span>Recurring</span>
               </button>
               <button
+                onClick={() => { setEntryType("income"); setIsRecurring(false); setShowAddModal(true); }}
+                className="h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
+                title="One-time Income"
+              >
+                <DollarSign className="w-4 h-4" /><span>Income</span>
+              </button>
+              <button
                 onClick={() => { setEntryType("income"); setIsRecurring(true); setShowAddModal(true); }}
                 className="h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center gap-1 text-xs font-semibold active:scale-95"
                 title="Recurring Income"
               >
-                <DollarSign className="w-4 h-4" /><span>Income</span>
+                <Repeat className="w-4 h-4" /><span>Recurring</span>
               </button>
             </div>
           </div>
 
           {/* Full buttons on larger screens */}
           <div className="hidden sm:block p-4 sm:p-6">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => { setEntryType("expense"); setIsRecurring(false); setShowAddModal(true); }}
                 className="w-full bg-gradient-to-br from-red-500 to-pink-500 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
@@ -537,10 +546,16 @@ export default function ModernBudgetApp() {
                 <Repeat className="w-5 h-5" /> Recurring Expense
               </button>
               <button
+                onClick={() => { setEntryType("income"); setIsRecurring(false); setShowAddModal(true); }}
+                className="w-full bg-gradient-to-br from-green-500 to-emerald-500 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
+              >
+                <DollarSign className="w-5 h-5" /> One-time Income
+              </button>
+              <button
                 onClick={() => { setEntryType("income"); setIsRecurring(true); setShowAddModal(true); }}
                 className="w-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white py-3 rounded-2xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition active:scale-95 text-base"
               >
-                <DollarSign className="w-5 h-5" /> Recurring Income
+                <Repeat className="w-5 h-5" /> Recurring Income
               </button>
             </div>
           </div>
